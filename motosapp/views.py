@@ -5,13 +5,15 @@ from django.shortcuts import redirect, render, get_object_or_404
 from decimal import Decimal, InvalidOperation
 from django.db import IntegrityError, transaction
 from django.utils import timezone
-from rest_framework.authentication import TokenAuthentication
+
+from rest_framework_simplejwt.authentication import JWTAuthentication
 from rest_framework.parsers import JSONParser
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.renderers import JSONRenderer
 from django.contrib.auth.decorators import login_required
 
-from rest_framework import status
+from drf_spectacular.utils import extend_schema
+from rest_framework import serializers, status
 from rest_framework.response import Response
 
 from rest_framework.views import APIView
@@ -340,14 +342,33 @@ def _api_modelo_json(modelo):
     }
 
 
+class ModeloEntradaSerializer(serializers.Serializer):
+    nombre = serializers.CharField()
+    marca = serializers.CharField()
+    anio = serializers.IntegerField()
+    precio = serializers.FloatField()
+
+
+class ModeloSalidaSerializer(serializers.Serializer):
+    id = serializers.IntegerField()
+    nombre = serializers.CharField()
+    marca = serializers.CharField()
+    anio = serializers.IntegerField(allow_null=True)
+    precio = serializers.CharField(allow_null=True)
+
+
 class ModeloAPIBase(APIView):
-    authentication_classes = [TokenAuthentication]
+    authentication_classes = [JWTAuthentication]
     permission_classes = [IsAuthenticated]
     parser_classes = [JSONParser]
     renderer_classes = [JSONRenderer]
 
 
 class ModeloListaAPI(ModeloAPIBase):
+    @extend_schema(
+        operation_id="modelos_list",
+        responses=ModeloSalidaSerializer(many=True),
+    )
     def get(self, request):
         modelos = (
             Modelo.objects.select_related("marca")
@@ -356,6 +377,11 @@ class ModeloListaAPI(ModeloAPIBase):
         )
         return Response([_api_modelo_json(modelo) for modelo in modelos])
 
+    @extend_schema(
+        operation_id="modelos_create",
+        request=ModeloEntradaSerializer,
+        responses={201: ModeloSalidaSerializer},
+    )
     def post(self, request):
         try:
             modelo = _api_guardar_modelo(request.data)
@@ -371,6 +397,10 @@ class ModeloListaAPI(ModeloAPIBase):
 
 
 class ModeloDetalleAPI(ModeloAPIBase):
+    @extend_schema(
+        operation_id="modelo_retrieve",
+        responses=ModeloSalidaSerializer,
+    )
     def get(self, request, modelo_id):
         modelo = get_object_or_404(
             Modelo.objects.select_related("marca").filter(activo=True),
@@ -378,6 +408,11 @@ class ModeloDetalleAPI(ModeloAPIBase):
         )
         return Response(_api_modelo_json(modelo))
 
+    @extend_schema(
+        operation_id="modelo_update",
+        request=ModeloEntradaSerializer,
+        responses=ModeloSalidaSerializer,
+    )
     def put(self, request, modelo_id):
         modelo = get_object_or_404(
             Modelo.objects.select_related("marca").filter(activo=True),
@@ -396,6 +431,10 @@ class ModeloDetalleAPI(ModeloAPIBase):
 
         return Response(_api_modelo_json(modelo))
 
+    @extend_schema(
+        operation_id="modelo_delete",
+        responses={204: None},
+    )
     def delete(self, request, modelo_id):
         modelo = get_object_or_404(
             Modelo.objects.filter(activo=True),

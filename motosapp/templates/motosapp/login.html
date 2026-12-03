@@ -10,58 +10,72 @@
   <body>
     <header class="site-header">
       <div class="container navbar">
-        <a href="{% url 'home' %}" class="brand">Bike<span>Store</span></a>
-        <nav class="nav-links">
-          <a href="{% url 'home' %}">Inicio</a>
-        </nav>
+        <div class="brand" aria-label="BikeStore">
+          Bike<span>Store</span>
+        </div>
       </div>
     </header>
 
-    <main class="container">
-      <section class="form-shell login-shell">
-        <div class="form-header">
-          <h1>Iniciar sesión</h1>
-        </div>
+    <main class="container login-page">
+      <section class="form-shell login-shell" aria-labelledby="login-title">
+        <img
+          class="login-welcome-image"
+          src="{% static 'motosapp/images/login-welcome.png' %}"
+          alt="La gloria del Imperio tiene dos ruedas: motocicletas en un salón imperial."
+        />
 
-        <div class="form-body">
-          {% if form.errors %}
-          <div class="validation-error" role="alert">
-            El usuario o la contraseña no son correctos.
+        <div class="login-content">
+          <div class="form-header">
+            <span class="login-eyebrow">Acceso seguro</span>
+            <h1 id="login-title">Bienvenido</h1>
+            <p id="login-description">
+              Inicia sesión para continuar a BikeStore.
+            </p>
           </div>
-          {% endif %}
 
-          <form method="post" class="login-form">
-            {% csrf_token %}
-            <div class="form-group">
-              <label for="id_username">Usuario</label>
-              <input
-                type="text"
-                name="username"
-                id="id_username"
-                autocomplete="username"
-                required
-                autofocus
-              />
+          <div class="form-body">
+            {% if form.errors %}
+            <div class="validation-error" role="alert">
+              No pudimos iniciar sesión. Revisa tu usuario y contraseña e
+              inténtalo nuevamente.
             </div>
+            {% endif %}
 
-            <div class="form-group">
-              <label for="id_password">Contraseña</label>
-              <input
-                type="password"
-                name="password"
-                id="id_password"
-                autocomplete="current-password"
-                required
-              />
-            </div>
+            <form method="post" class="login-form">
+              {% csrf_token %}
+              <div class="form-group">
+                <label for="id_username">Usuario</label>
+                <input
+                  type="text"
+                  name="username"
+                  id="id_username"
+                  value="{{ form.username.value|default_if_none:'' }}"
+                  aria-describedby="login-description"
+                  autocomplete="username"
+                  required
+                  autofocus
+                />
+              </div>
 
-            <input type="hidden" name="next" value="{{ next }}" />
+              <div class="form-group">
+                <label for="id_password">Contraseña</label>
+                <input
+                  type="password"
+                  name="password"
+                  id="id_password"
+                  aria-describedby="login-description"
+                  autocomplete="current-password"
+                  required
+                />
+              </div>
 
-            <div class="form-actions">
-              <button type="submit">Entrar</button>
-              <a href="{% url 'home' %}" class="link-button">Volver</a>
-            </div>
-          </form>
+              <input type="hidden" name="next" value="{{ next }}" />
+
+              <div class="form-actions">
+                <button type="submit">Iniciar sesión</button>
+              </div>
+            </form>
+          </div>
         </div>
       </section>
     </main>

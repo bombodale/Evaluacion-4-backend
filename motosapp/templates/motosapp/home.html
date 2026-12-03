@@ -73,6 +73,9 @@
               <span>{{ moto.marca }}</span>
               <span>{{ moto.anio }}</span>
             </div>
+            {% if moto.descripcion %}
+            <p class="moto-description">{{ moto.descripcion }}</p>
+            {% endif %}
             <div class="price">${{ moto.precio }}</div>
             <div class="card-actions">
               <a href="{% url 'detalle' moto_id=moto.id %}" class="link-light"

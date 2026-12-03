@@ -378,6 +378,13 @@ img {
     font-size: 0.92rem;
 }
 
+.moto-description {
+    color: var(--muted);
+    font-size: 0.92rem;
+    line-height: 1.6;
+    margin: 0 0 18px;
+}
+
 .price {
     color: var(--primary-strong);
     font-weight: 700;
@@ -592,11 +599,24 @@ button {
 
 /* Login */
 .login-shell {
-    max-width: 460px;
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+    align-items: center;
+    max-width: 1040px;
     margin: 72px auto;
     border-color: rgba(255, 123, 0, 0.25);
     background:
         linear-gradient(145deg, rgba(21, 29, 41, 0.97), rgba(11, 15, 20, 0.96));
+}
+
+.login-welcome-image {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+.login-content {
+    min-width: 0;
 }
 
 .login-shell .form-header {
@@ -605,6 +625,22 @@ button {
 
 .login-shell .form-header h1 {
     font-size: clamp(2rem, 5vw, 2.6rem);
+}
+
+.login-shell .form-header p {
+    margin: 12px 0 0;
+    color: var(--muted);
+    line-height: 1.6;
+}
+
+.login-eyebrow {
+    display: block;
+    margin-bottom: 10px;
+    color: var(--accent);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
 }
 
 .login-shell .form-header h1::after {
@@ -640,11 +676,11 @@ button {
 }
 
 .login-form .form-actions {
-    display: grid;
-    grid-template-columns: 1fr auto;
+    display: block;
 }
 
 .login-form button {
+    width: 100%;
     min-height: 48px;
     box-shadow: 0 10px 24px rgba(255, 123, 0, 0.22);
     transition: transform 0.2s ease, filter 0.2s ease;
@@ -668,7 +704,14 @@ button {
 
 @media (max-width: 520px) {
     .login-shell {
+        grid-template-columns: 1fr;
         margin: 36px auto;
+    }
+
+    .login-welcome-image {
+        max-height: 220px;
+        object-fit: cover;
+        object-position: center 38%;
     }
 
     .login-shell .form-header,
@@ -677,7 +720,4 @@ button {
         padding-right: 22px;
     }
 
-    .login-form .form-actions {
-        grid-template-columns: 1fr;
-    }
 }

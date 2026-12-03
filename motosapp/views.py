@@ -4,6 +4,7 @@ from django.http import HttpResponse
 from django.shortcuts import redirect, render, get_object_or_404
 from decimal import Decimal, InvalidOperation
 from django.db import IntegrityError, transaction
+from django.templatetags.static import static
 from django.utils import timezone
 from rest_framework.authentication import TokenAuthentication
 from rest_framework.parsers import JSONParser
@@ -35,6 +36,14 @@ IMAGENES_DEMO = {
     ("Honda CBR", "Honda"): (
         "https://images.unsplash.com/photo-1571068316344-75bc8c34e2b6?auto=format&fit=crop&w=900&q=80"
     ),
+    ("Ninja", "Arasaka"): static("motosapp/images/neon-moto.jpg"),
+    ("Moto táctica del Emperador", "Mecanicus_marte"): static(
+        "motosapp/images/moto-emperador.jpg"
+    ),
+    ("Moto para el Waaagh!", "Orkos"): static("motosapp/images/moto-waaagh.png"),
+    ("Corcel de hierro", "Anor Londo"): static(
+        "motosapp/images/corcel-de-hierro.png"
+    ),
 }
 
 MOTOS_DEMO = (
@@ -43,7 +52,50 @@ MOTOS_DEMO = (
     {"nombre": "GSX-R 1000", "marca": "Suzuki", "anio": 2025, "precio": 3000000},
     {"nombre": "Kawasaki Ninja", "marca": "Kawasaki", "anio": 2023, "precio": 2800000},
     {"nombre": "Honda CBR", "marca": "Honda", "anio": 2024, "precio": 2600000},
+    {"nombre": "Ninja", "marca": "Arasaka", "anio": 2077, "precio": 999099},
+    {
+        "nombre": "Moto táctica del Emperador",
+        "marca": "Mecanicus_marte",
+        "anio": 31000,
+        "precio": 500000,
+    },
+    {
+        "nombre": "Moto para el Waaagh!",
+        "marca": "Orkos",
+        "anio": 2012,
+        "precio": 75,
+    },
+    {
+        "nombre": "Corcel de hierro",
+        "marca": "Anor Londo",
+        "anio": 2000,
+        "precio": 20000,
+    },
 )
+
+DESCRIPCIONES_DEMO = {
+    ("Ninja", "Arasaka"): (
+        "Esta moto, creada por Arasaka, está diseñada para viajes simples y "
+        "modestos por Night City. P. D.: no cubre balaceras ni daños causados "
+        "por terceros."
+    ),
+    ("Moto táctica del Emperador", "Mecanicus_marte"): (
+        "Moto creada por el Emperador de la Humanidad para castigar al traidor "
+        "y matar al xenos. P. D.: el racismo y la xenofobia vienen aparte; "
+        "solo en esta moto táctica del Emperador."
+    ),
+    ("Moto para el Waaagh!", "Orkos"): (
+        "¡Siente el Waaagh! como nunca en esta moto bien bonita y, por supuesto, "
+        "de color rojo, ya que el rojo hace que las cosas vayan más rápido."
+    ),
+    ("Corcel de hierro", "Anor Londo"): (
+        "En estas páginas hallarás corceles de hierro, forjados para recorrer "
+        "tierras lejanas y desafiar los caminos más crueles. Cada motocicleta "
+        "es una obra de ingenio y acero, digna de caballeros, aventureros y "
+        "señores de gran linaje. ¡Elegid vuestra montura y cabalgad hacia la "
+        "gloria!"
+    ),
+}
 
 
 #def home(request):
@@ -74,6 +126,9 @@ def _datos_vista(modelo):
         "marca": modelo.marca.nombre,
         "anio": modelo.anio,
         "precio": modelo.precio_referencia,
+        "descripcion": DESCRIPCIONES_DEMO.get(
+            (modelo.nombre, modelo.marca.nombre), ""
+        ),
         "imagen": IMAGENES_DEMO.get(
             (modelo.nombre, modelo.marca.nombre),
             "https://images.unsplash.com/photo-1558981806-ec527fa84c39?auto=format&fit=crop&w=900&q=80",
@@ -81,6 +136,7 @@ def _datos_vista(modelo):
     }
 
 
+@login_required
 def inicio(request):
     if request.method != "GET":
         return HttpResponse("Método no permitido.", status=405)

@@ -10,7 +10,7 @@
   <body>
     <header class="site-header">
       <div class="container navbar">
-        <a href="{% url 'inicio' %}" class="brand">Bike<span>Store</span></a>
+        <a href="{% url 'inicio' %}" class="brand">Ruedas<span>Imperiales</span></a>
         <nav class="nav-links">
           <a href="{% url 'inicio' %}">Inicio</a>
           <a href="#catalogo">Catálogo</a>
@@ -19,6 +19,12 @@
         </nav>
         <div class="nav-actions">
           <a href="#catalogo" class="cart-btn">Carrito (2)</a>
+          <form class="logout-form" method="post" action="{% url 'logout' %}">
+            {% csrf_token %}
+            <button class="cart-btn logout-button" type="submit">
+              Cerrar sesión
+            </button>
+          </form>
         </div>
       </div>
     </header>

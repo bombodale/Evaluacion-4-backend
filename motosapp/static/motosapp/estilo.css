@@ -157,6 +157,15 @@ img {
 .nav-actions {
     display: flex;
     align-items: center;
+    gap: 12px;
+}
+
+.logout-form {
+    margin: 0;
+}
+
+.logout-button {
+    cursor: pointer;
 }
 
 .cart-btn {

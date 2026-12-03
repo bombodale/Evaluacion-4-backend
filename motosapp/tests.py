@@ -43,6 +43,31 @@ class HomeLoginTests(TestCase):
         self.assertContains(response, 'name="username"')
         self.assertContains(response, 'name="password"')
 
+    def test_home_displays_a_csrf_protected_logout_form(self):
+        user = Usuario.objects.create_user(username="rider", password="valid-password")
+        self.client.force_login(user)
+
+        response = self.client.get(reverse("home"))
+
+        self.assertContains(response, 'action="/logout/"')
+        self.assertContains(response, 'name="csrfmiddlewaretoken"')
+        self.assertContains(response, "Cerrar sesión")
+
+    def test_logout_ends_the_session_and_redirects_to_login(self):
+        user = Usuario.objects.create_user(username="rider", password="valid-password")
+        self.client.force_login(user)
+
+        response = self.client.post(reverse("logout"))
+
+        self.assertRedirects(
+            response, reverse("home"), fetch_redirect_response=False
+        )
+        response = self.client.get(reverse("home"))
+        self.assertRedirects(
+            response,
+            f"{reverse('login')}?next={reverse('home')}",
+        )
+
     def test_catalog_shows_the_arasaka_ninja_with_its_local_image(self):
         user = Usuario.objects.create_user(username="rider", password="valid-password")
         self.client.force_login(user)
